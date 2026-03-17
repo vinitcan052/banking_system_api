@@ -1,0 +1,27 @@
+create table users(user_id bigint auto_increment primary key,
+                    name varchar(50) not null,
+                    email varchar(255) not null unique key,
+                    password varbinary(255) not null,
+                    phone varchar(15) not null unique key,
+                    created_at datetime default CURRENT_TIMESTAMP not null);
+
+create table accounts(account_id bigint auto_increment primary key,
+                    user_id bigint not null,
+                    account_number varchar(100) not null unique key,
+                    account_type enum("SAVINGS","CURRENT") not null,
+                    balance decimal(15,2) not null default 0 check(balance >= 0),
+                    created_at datetime default CURRENT_TIMESTAMP not null,
+                    foreign key(user_id) references users(user_id)
+                    on delete restrict
+                    on update cascade);
+
+create table transactions(transaction_id bigint auto_increment primary key,
+                    account_id bigint not null,
+                    amount decimal(15,2) not null check(amount >0),
+                    transaction_type enum("DEPOSIT","WITHDRAW","TRANSFER") not null,
+                    direction enum("CREDIT","DEBIT") not null,
+                    created_at datetime default CURRENT_TIMESTAMP not null,
+                    foreign key(account_id) references accounts(account_id)
+                    on delete restrict
+                    on update restrict,
+                    index (account_id));

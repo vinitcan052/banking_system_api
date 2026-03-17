@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ModernBank | Portfolio Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .view-section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .active-view { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        body { background: #f8fafc; min-height: 100vh; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="text-slate-800 font-sans">
+
+    <nav class="bg-slate-900 text-white shadow-xl p-4 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-tighter cursor-pointer flex items-center" onclick="goHome()">
+                <div class="bg-blue-500 p-1.5 rounded-lg mr-2"><i class="fas fa-vault"></i></div>
+                MODERN<span class="text-blue-400">BANK</span>
+            </h1>
+            <div id="navUser" class="hidden flex items-center gap-4">
+                <span id="userNameDisplay" class="text-sm font-medium text-slate-300"></span>
+                <button onclick="logout()" class="text-xs bg-slate-800 hover:bg-red-900/40 px-3 py-1.5 rounded-md border border-slate-700 transition">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto p-4 md:p-8">
+
+        <div id="landingView" class="view-section active-view text-center py-20">
+            <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest">Secure & Fast</span>
+            <h2 class="text-5xl md:text-6xl font-black text-slate-900 mt-4 mb-6 tracking-tight">Financial Freedom <br>Starts Here.</h2>
+            <div class="flex justify-center gap-4">
+                <button onclick="showView('loginView')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-xl shadow-lg transition-all hover:-translate-y-1">Sign In</button>
+                <button onclick="showView('signupView')" class="bg-white border border-slate-200 hover:border-blue-400 text-slate-700 font-bold py-4 px-10 rounded-xl transition-all hover:-translate-y-1">Create Account</button>
+            </div>
+        </div>
+
+        <div class="max-w-md mx-auto">
+            <div id="loginView" class="view-section glass p-8 rounded-2xl shadow-2xl border border-white">
+                <h3 class="text-2xl font-bold mb-6">Welcome Back</h3>
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <input type="email" id="loginEmail" placeholder="Email" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="password" id="loginPassword" placeholder="Password" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    <div class="text-right"><a href="#" onclick="showView('forgotPasswordView')" class="text-sm text-blue-600 hover:underline">Forgot Password?</a></div>
+                    <button type="submit" class="w-full bg-slate-900 text-white font-bold py-4 rounded-xl hover:bg-slate-800 transition">Sign In</button>
+                </form>
+            </div>
+
+            <div id="signupView" class="view-section glass p-8 rounded-2xl shadow-2xl border border-white">
+                <h3 class="text-2xl font-bold mb-6">Create Account</h3>
+                <form onsubmit="handleSignup(event)" class="space-y-4">
+                    <input type="text" id="regName" placeholder="Full Name" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="email" id="regEmail" placeholder="Email" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="regPhone" placeholder="Phone" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="password" id="regPassword" placeholder="Password" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition">Sign Up</button>
+                </form>
+            </div>
+
+            <div id="forgotPasswordView" class="view-section glass p-8 rounded-2xl shadow-2xl border border-white">
+                <h3 class="text-2xl font-bold mb-4 text-center">Reset Request</h3>
+                <form onsubmit="handleForgotPassword(event)" class="space-y-4">
+                    <input type="email" id="forgotEmail" placeholder="Enter Registered Email" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl">Generate Link</button>
+                    <button type="button" onclick="showView('loginView')" class="w-full text-sm text-slate-500">Cancel</button>
+                </form>
+                <div id="simulationResult" class="hidden mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                    <p class="text-[10px] font-black text-amber-600 uppercase mb-1">Portfolio Simulation</p>
+                    <a id="debugLink" href="#" class="text-xs text-blue-700 underline font-mono break-all font-bold"></a>
+                </div>
+            </div>
+
+            <div id="resetPasswordView" class="view-section glass p-8 rounded-2xl shadow-2xl border border-white">
+                <h3 class="text-2xl font-bold mb-6 text-center">Set New Password</h3>
+                <form onsubmit="handleResetPassword(event)" class="space-y-4">
+                    <input type="hidden" id="resetToken">
+                    <input type="password" id="newPass" placeholder="New Password" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <input type="password" id="confirmNewPass" placeholder="Confirm Password" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <button type="submit" class="w-full bg-green-600 text-white font-bold py-4 rounded-xl">Update Password</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="dashboardView" class="view-section">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-black">My Accounts</h2>
+                <button onclick="showView('createAccountView')" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold">
+                    <i class="fas fa-plus mr-2"></i>New Account
+                </button>
+            </div>
+            <div id="accountsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <div id="createAccountView" class="view-section max-w-md mx-auto glass p-8 rounded-2xl shadow-2xl">
+            <h3 class="text-2xl font-bold mb-6">Open Account</h3>
+            <form onsubmit="handleCreateAccount(event)" class="space-y-4">
+                <select id="accType" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                    <option value="SAVINGS">Savings Account</option>
+                    <option value="CURRENT">Current Account</option>
+                </select>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl">Open Now</button>
+                <button type="button" onclick="loadDashboard()" class="w-full text-slate-500 text-sm">Back</button>
+            </form>
+        </div>
+
+        <div id="accountDetailView" class="view-section">
+            <button onclick="loadDashboard()" class="text-blue-600 font-bold mb-6"><i class="fas fa-chevron-left"></i> Dashboard</button>
+            <div class="bg-slate-900 rounded-3xl p-8 text-white shadow-2xl mb-8">
+                <p id="detailType" class="text-xs font-black text-blue-400 mb-1 uppercase tracking-widest"></p>
+                <h2 id="detailAccNum" class="text-xl font-mono mb-8 italic"></h2>
+                <p class="text-slate-400 text-sm">Balance</p>
+                <h2 id="detailBalance" class="text-5xl font-black text-white"></h2>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                <button onclick="openTx('DEPOSIT')" class="bg-white p-6 rounded-2xl shadow-sm border font-bold"><i class="fas fa-arrow-down text-green-500 block mb-2 text-2xl"></i>Deposit</button>
+                <button onclick="openTx('WITHDRAW')" class="bg-white p-6 rounded-2xl shadow-sm border font-bold"><i class="fas fa-arrow-up text-red-500 block mb-2 text-2xl"></i>Withdraw</button>
+                <button onclick="openTx('TRANSFER')" class="bg-white p-6 rounded-2xl shadow-sm border font-bold"><i class="fas fa-exchange-alt text-blue-500 block mb-2 text-2xl"></i>Transfer</button>
+                <button onclick="loadHistory()" class="bg-slate-800 text-white p-6 rounded-2xl font-bold"><i class="fas fa-history block mb-2 text-2xl"></i>History</button>
+            </div>
+        </div>
+
+        <div id="txView" class="view-section max-w-md mx-auto glass p-8 rounded-2xl shadow-2xl">
+            <h3 id="txTitle" class="text-2xl font-bold mb-6 text-center uppercase tracking-tight"></h3>
+            <form onsubmit="handleTransaction(event)" class="space-y-6">
+                <div id="transferInput" class="hidden space-y-2">
+                    <label class="text-sm font-bold text-slate-700">Recipient ID</label>
+                    <input type="number" id="txTarget" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-bold text-slate-700">Amount (INR)</label>
+                    <input type="number" id="txAmount" placeholder="0.00" step="0.01" required class="w-full p-6 text-3xl font-black text-center border-none bg-slate-100 rounded-2xl outline-none focus:ring-4 focus:ring-blue-100">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg">Confirm</button>
+                <button type="button" onclick="showView('accountDetailView')" class="w-full text-sm text-slate-500">Cancel</button>
+            </form>
+        </div>
+
+        <div id="historyView" class="view-section">
+            <button onclick="showView('accountDetailView')" class="text-blue-600 font-bold mb-6"><i class="fas fa-chevron-left"></i> Back</button>
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border">
+                <table class="w-full text-left">
+                    <tbody id="historyTable" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let user = JSON.parse(localStorage.getItem('mb_user')) || null;
+        let activeAccId = null;
+        let activeTxType = null;
+
+        function showView(id) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+            document.getElementById(id).classList.add('active-view');
+            const nav = document.getElementById('navUser');
+            if (user) {
+                nav.classList.remove('hidden');
+                document.getElementById('userNameDisplay').innerText = user.email;
+            } else {
+                nav.classList.add('hidden');
+            }
+        }
+
+        function goHome() { user ? loadDashboard() : showView('landingView'); }
+        function logout() { localStorage.clear(); location.reload(); }
+
+        // --- AUTH API ---
+        async function handleSignup(e) {
+            e.preventDefault();
+            const body = { name: regName.value, email: regEmail.value, phone: regPhone.value, password: regPassword.value };
+            const r = await fetch(`/users/sign_up`, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify(body) 
+            });
+            if (r.ok) { alert("Registration Success!"); showView('loginView'); } 
+            else { const err = await r.json(); alert(err.detail); }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const r = await fetch(`/users/sign_in`, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ email: loginEmail.value, password: loginPassword.value }) 
+            });
+            if (r.ok) { 
+                const d = await r.json(); 
+                user = d.user; 
+                localStorage.setItem('mb_user', JSON.stringify(user)); 
+                loadDashboard(); 
+            } else alert("Invalid credentials");
+        }
+
+        async function handleForgotPassword(e) {
+            e.preventDefault();
+            const emailVal = forgotEmail.value;
+            const r = await fetch(`/users/forgot-password`, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ email: emailVal }) 
+            });
+            if (r.ok) {
+                const d = await r.json();
+                simulationResult.classList.remove('hidden');
+                debugLink.innerText = "Simulated Link: Token = " + d.token;
+                debugLink.onclick = () => {
+                    localStorage.setItem('reset_email', emailVal);
+                    resetToken.value = d.token;
+                    showView('resetPasswordView');
+                };
+            } else { const err = await r.json(); alert(err.detail); }
+        }
+
+        async function handleResetPassword(e) {
+            e.preventDefault();
+            if (newPass.value !== confirmNewPass.value) return alert("Passwords Mismatch");
+            const r = await fetch(`/users/reset-password`, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ 
+                    email: localStorage.getItem('reset_email'), 
+                    token: resetToken.value, 
+                    new_password: newPass.value 
+                }) 
+            });
+            if (r.ok) { alert("Password Updated!"); showView('loginView'); } 
+            else { const err = await r.json(); alert(err.detail); }
+        }
+
+        // --- ACCOUNTS API ---
+        async function loadDashboard() {
+            showView('dashboardView');
+            const r = await fetch(`/accounts/user/${user.id}`);
+            const accounts = await r.json();
+            accountsList.innerHTML = accounts.map(a => `
+                <div onclick="openAccount(${a.account_id})" class="bg-white p-6 rounded-2xl shadow-sm border cursor-pointer hover:border-blue-500 transition-all">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">${a.account_type}</p>
+                    <p class="text-xs font-mono text-slate-500 mb-4">${a.account_number}</p>
+                    <p class="text-3xl font-black text-slate-900">₹${a.balance}</p>
+                </div>
+            `).join('') || '<div class="col-span-full py-10 text-center opacity-50">No accounts found</div>';
+        }
+
+        async function handleCreateAccount(e) {
+            e.preventDefault();
+            const r = await fetch(`/accounts/`, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ user_id: user.id, account_type: accType.value }) 
+            });
+            if (r.ok) loadDashboard();
+        }
+
+        async function openAccount(id) {
+            activeAccId = id;
+            showView('accountDetailView');
+            const r = await fetch(`/accounts/${id}`);
+            const a = await r.json();
+            detailBalance.innerText = `₹${a.balance}`;
+            detailAccNum.innerText = a.account_number;
+            detailType.innerText = a.account_type;
+        }
+
+        // --- TRANSACTIONS ---
+        function openTx(type) {
+            activeTxType = type;
+            txTitle.innerText = type;
+            txAmount.value = '';
+            type === 'TRANSFER' ? transferInput.classList.remove('hidden') : transferInput.classList.add('hidden');
+            showView('txView');
+        }
+
+        async function handleTransaction(e) {
+            e.preventDefault();
+            const amt = parseFloat(txAmount.value);
+            let url = `/accounts/${activeTxType.toLowerCase()}`;
+            let body = { account_id: activeAccId, amount: amt };
+            if (activeTxType === 'TRANSFER') body = { from_account_id: activeAccId, to_account_id: parseInt(txTarget.value), amount: amt };
+
+            const r = await fetch(url, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify(body) 
+            });
+            if (r.ok) { alert("Success!"); openAccount(activeAccId); } 
+            else { const err = await r.json(); alert(err.detail); }
+        }
+
+        async function loadHistory() {
+            showView('historyView');
+            const r = await fetch(`/accounts/transactions/${activeAccId}`);
+            const data = await r.json();
+            historyTable.innerHTML = data.reverse().map(t => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-4">
+                        <p class="font-bold text-slate-800">${t.transaction_type}</p>
+                        <p class="text-[10px] text-slate-400">${new Date(t.created_at).toLocaleString()}</p>
+                    </td>
+                    <td class="p-4 text-right">
+                        <span class="font-black ${t.direction === 'CREDIT' ? 'text-green-500' : 'text-red-600'}">
+                            ${t.direction === 'CREDIT' ? '+' : '-'}₹${t.amount}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.onload = goHome;
+    </script>
+</body>
+</html>
